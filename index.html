@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CFA Level I Daily Study Planner</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">📅 CFA Planner</a>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link active">Daily Tasks</a></li>
+        <li><a href="notes.html" class="nav-link">Notes</a></li>
+        <li><a href="resources.html" class="nav-link">Resources</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="dark-mode-toggle" id="darkModeBtn">🌙</button>
+      </div>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Countdown Bar -->
+  <div class="countdown-bar">
+    <span id="countdownText">Loading...</span>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <!-- Left Sidebar: Date List -->
+    <aside class="sidebar" id="dateListContainer">
+      <div class="sidebar-title">📆 Study Days</div>
+      <ul class="date-list" id="dateList">
+        <!-- Populated by JS -->
+      </ul>
+    </aside>
+
+    <!-- Main Panel: Day Card -->
+    <main class="main-panel">
+      <!-- Navigation Buttons -->
+      <div class="card-nav">
+        <button class="nav-button" id="prevBtn">‹ Previous Day</button>
+        <button class="nav-button" id="todayBtn">Today</button>
+        <button class="nav-button" id="nextBtn">Next Day ›</button>
+      </div>
+
+      <!-- Day Card Container -->
+      <div id="dayCardContainer">
+        <!-- Card populated by JS -->
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    let currentDate = new Date().toISOString().split('T')[0];
+    let isDarkMode = localStorage.getItem('darkMode') === 'true';
+
+    // Initialize countdown
+    function updateCountdown() {
+      const daysLeft = getDaysUntilExam();
+      document.getElementById('countdownText').textContent = 
+        `⏰ ${daysLeft} days until your CFA Level I Exam — February 24, 2026`;
+    }
+
+    // Populate date list sidebar
+    function populateDateList() {
+      const dateList = document.getElementById('dateList');
+      dateList.innerHTML = '';
+      
+      let currentMonth = '';
+      
+      STUDY_DATA.forEach(day => {
+        const date = new Date(day.date + 'T00:00:00Z');
+        const monthName = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        
+        // Add month header
+        if (monthName !== currentMonth) {
+          currentMonth = monthName;
+          const monthHeader = document.createElement('li');
+          monthHeader.className = 'month-header';
+          monthHeader.textContent = monthName;
+          dateList.appendChild(monthHeader);
+        }
+        
+        // Add date item
+        const li = document.createElement('li');
+        li.className = 'date-item';
+        if (day.date === currentDate) li.classList.add('active');
+        
+        const progress = getTaskProgress(day.date);
+        const dot = document.createElement('span');
+        dot.className = 'progress-dot';
+        
+        if (day.dayType === 'exam') {
+          dot.classList.add('pending');
+        } else if (progress.total === 0) {
+          dot.classList.add('pending');
+        } else if (progress.completed === progress.total) {
+          dot.classList.add('completed');
+        } else if (progress.completed > 0) {
+          dot.classList.add('partial');
+        } else {
+          dot.classList.add('pending');
+        }
+        
+        const dateText = new Date(day.date + 'T00:00:00Z').toLocaleDateString('en-US', 
+          { weekday: 'short', month: 'numeric', day: 'numeric' });
+        
+        li.appendChild(dot);
+        li.appendChild(document.createTextNode(dateText));
+        
+        li.addEventListener('click', () => {
+          currentDate = day.date;
+          renderDayCard();
+          updateDateList();
+        });
+        
+        dateList.appendChild(li);
+      });
+    }
+
+    // Update date list active state
+    function updateDateList() {
+      const dateItems = document.querySelectorAll('.date-item');
+      dateItems.forEach(item => {
+        item.classList.remove('active');
+        const text = item.textContent.trim();
+        const dateObj = STUDY_DATA.find(d => {
+          const dateText = new Date(d.date + 'T00:00:00Z').toLocaleDateString('en-US', 
+            { weekday: 'short', month: 'numeric', day: 'numeric' });
+          return dateText === text;
+        });
+        if (dateObj && dateObj.date === currentDate) {
+          item.classList.add('active');
+        }
+      });
+    }
+
+    // Render day card
+    function renderDayCard() {
+      const day = getDayByDate(currentDate);
+      if (!day) {
+        document.getElementById('dayCardContainer').innerHTML = 
+          '<div style="text-align: center; padding: 2rem;"><p>No data for this date</p></div>';
+        return;
+      }
+
+      const container = document.getElementById('dayCardContainer');
+      const progress = getTaskProgress(currentDate);
+      const topicColor = getTopicColor(day.topic);
+
+      let html = `
+        <div class="day-card">
+          <div class="card-header">
+            <div class="header-left">
+              <div class="date-title">${new Date(day.date + 'T00:00:00Z').toLocaleDateString('en-US', 
+                { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
+              <div class="date-subtitle">Phase ${day.phase} • ${day.dayType.toUpperCase()}</div>
+            </div>
+            <div class="badges">
+              <span class="badge badge-phase">Phase ${day.phase}</span>
+              <span class="badge badge-topic" style="background-color: ${topicColor}">${day.topic}</span>
+              <span class="badge badge-session">${day.sessionType.charAt(0).toUpperCase() + day.sessionType.slice(1)}</span>
+              <span class="badge badge-hours">${day.hoursAllocated} hrs</span>
+            </div>
+          </div>
+      `;
+
+      // Tasks section
+      if (day.dayType === 'exam') {
+        html += `
+          <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, #2563EB, #4F46E5); color: white; border-radius: 8px; margin: 2rem 0;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🏆</div>
+            <h2 style="font-size: 1.75rem; margin-bottom: 1rem;">Exam Day is Here!</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8;">You've prepared. You're ready. Trust your preparation, take your time, and give it your best effort. Good luck! 💪</p>
+          </div>
+        `;
+      } else if (day.tasks && day.tasks.length > 0) {
+        html += `
+          <div class="tasks-section">
+            <div class="section-title">Today's Tasks</div>
+            <ul class="task-list">
+        `;
+
+        day.tasks.forEach(task => {
+          const isDone = localStorage.getItem(`task-${currentDate}-${task.id}`) === 'true';
+          html += `
+            <li class="task-item ${isDone ? 'completed' : ''}">
+              <input type="checkbox" class="task-checkbox" ${isDone ? 'checked' : ''} 
+                data-task-id="${task.id}" data-date="${currentDate}">
+              <div class="task-content">
+                <span class="task-label">${task.label}</span>
+                <span class="task-time">${task.time} min</span>
+              </div>
+            </li>
+          `;
+        });
+
+        html += `
+            </ul>
+          </div>
+        `;
+      }
+
+      // Ethics task
+      if (day.dayType !== 'exam') {
+        html += `
+          <div class="ethics-box">
+            <div class="ethics-box-title">✨ Daily Ethics Micro-Task (15-20 min)</div>
+            <div class="ethics-box-content">${day.ethicsTask}</div>
+          </div>
+        `;
+      }
+
+      // Resources
+      if (day.resources && day.resources.length > 0) {
+        html += `
+          <div class="resources-box">
+            <div class="resources-title">📚 Today's Resources</div>
+        `;
+        day.resources.forEach(resource => {
+          const label = resource.includes('youtube') ? '▶️ YouTube' : 'Video';
+          html += `<a href="${resource}" target="_blank" class="resource-link">${label}</a>`;
+        });
+        html += `</div>`;
+      }
+
+      // Progress bar
+      if (day.dayType !== 'exam' && day.tasks.length > 0) {
+        const percentage = (progress.completed / progress.total) * 100;
+        html += `
+          <div class="progress-section">
+            <div class="progress-text">${progress.completed} of ${progress.total} tasks completed</div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${percentage}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      // Add task checkbox listeners
+      document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+          const taskId = e.target.dataset.taskId;
+          const date = e.target.dataset.date;
+          saveTaskState(date, taskId, e.target.checked);
+          e.target.closest('.task-item').classList.toggle('completed');
+          
+          // Update progress
+          renderDayCard();
+          updateDateList();
+        });
+      });
+
+      updateCountdown();
+    }
+
+    // Navigation
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      const prev = getPrevDay(currentDate);
+      if (prev) {
+        currentDate = prev.date;
+        renderDayCard();
+        updateDateList();
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const next = getNextDay(currentDate);
+      if (next) {
+        currentDate = next.date;
+        renderDayCard();
+        updateDateList();
+      }
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      currentDate = new Date().toISOString().split('T')[0];
+      const dayExists = STUDY_DATA.find(d => d.date === currentDate);
+      if (!dayExists) {
+        currentDate = STUDY_DATA[0].date; // Fallback to first day
+      }
+      renderDayCard();
+      updateDateList();
+    });
+
+    // Dark mode toggle
+    document.getElementById('darkModeBtn').addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem('darkMode', isDarkMode ? 'true' : 'false');
+      applyDarkMode(isDarkMode);
+      document.getElementById('darkModeBtn').textContent = isDarkMode ? '☀️' : '🌙';
+    });
+
+    // Hamburger menu
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.querySelector('.nav-menu').classList.toggle('active');
+    });
+
+    // Close menu on link click
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelector('.nav-menu').classList.remove('active');
+      });
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      populateDateList();
+      renderDayCard();
+      document.getElementById('darkModeBtn').textContent = isDarkMode ? '☀️' : '🌙';
+    });
+  </script>
+</body>
+</html>

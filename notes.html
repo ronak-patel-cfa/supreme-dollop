@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CFA Level I - Study Notes & Cheat Sheets</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">📅 CFA Planner</a>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link">Daily Tasks</a></li>
+        <li><a href="notes.html" class="nav-link active">Notes</a></li>
+        <li><a href="resources.html" class="nav-link">Resources</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="dark-mode-toggle" id="darkModeBtn">🌙</button>
+      </div>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Notes Container -->
+  <div class="notes-container">
+    <!-- Topics Sidebar -->
+    <aside class="topics-tabs">
+      <div class="sidebar-title">Topics</div>
+      <div id="topicsList">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+
+    <!-- Notes Content -->
+    <main class="notes-content" id="notesContent">
+      <!-- Populated by JS -->
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const CHEATSHEETS = {
+      'Quant Part 1': {
+        title: 'Quantitative Analysis - Part 1',
+        concepts: [
+          {
+            title: 'Time Value of Money (TVM)',
+            content: `The foundation of all financial analysis. Money today is worth more than money tomorrow due to the ability to earn returns.
+            
+Key Concept: Future Value (FV) and Present Value (PV) discounting.
+PV = FV / (1 + r)^n where r is the discount rate and n is the number of periods.
+`,
+            formulas: [
+              'FV = PV × (1 + r)^n',
+              'PV = FV / (1 + r)^n',
+              'r = (FV/PV)^(1/n) - 1',
+              'Annuity FV = PMT × [((1 + r)^n - 1) / r]',
+              'Annuity PV = PMT × [(1 - (1 + r)^-n) / r]',
+              'Perpetuity PV = PMT / r'
+            ]
+          },
+          {
+            title: 'Probability Concepts',
+            content: `Understanding uncertainty and expected returns. Fundamental to risk analysis.
+            
+Events: Can be mutually exclusive or independent.
+Probability ranges from 0 (impossible) to 1 (certain).
+`,
+            formulas: [
+              'P(A and B) = P(A) × P(B|A)',
+              'P(A or B) = P(A) + P(B) - P(A and B)',
+              'E(X) = Σ P(x) × x',
+              'Variance = Σ P(x) × (x - E(X))²',
+              'Covariance = Σ P(x) × (x - E(X)) × (y - E(Y))',
+              'Correlation = Covariance(x,y) / (SD(x) × SD(y))'
+            ]
+          },
+          {
+            title: 'Distributions & Sampling',
+            content: `Normal distribution is central to financial analysis. 68-95-99.7 rule applies.
+About 68% of observations fall within ±1 standard deviation.
+About 95% fall within ±2 standard deviations.
+`,
+            formulas: [
+              'Z-score = (X - μ) / σ',
+              'Sample Mean = Σ X / n',
+              'Sample Variance = Σ(X - X̄)² / (n-1)',
+              'Standard Error = σ / √n',
+              'Confidence Interval = X̄ ± (z × SE)'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Compounding frequency matters: annual vs semi-annual vs continuous',
+          'Don\'t mix time periods: if rate is annual, n must be in years',
+          'Perpetuity formula only works for constant perpetual cash flows',
+          'Mutually exclusive events have P(A and B) = 0',
+          'Independence means P(B|A) = P(B)'
+        ]
+      },
+
+      'Financial Statement Analysis': {
+        title: 'Financial Statement Analysis (FSA)',
+        concepts: [
+          {
+            title: 'Income Statement Analysis',
+            content: `Revenue - Cost of Goods Sold = Gross Profit
+Gross Profit - Operating Expenses = Operating Income (EBIT)
+EBIT - Interest = EBT (Earnings Before Tax)
+EBT - Tax = Net Income
+
+Key metrics: Gross margin, Operating margin, Net margin.`,
+            formulas: [
+              'Gross Profit = Revenue - COGS',
+              'Gross Margin % = Gross Profit / Revenue',
+              'Operating Income = EBIT',
+              'Operating Margin % = EBIT / Revenue',
+              'Net Profit Margin = Net Income / Revenue',
+              'EPS = Net Income / Weighted Avg Shares Outstanding'
+            ]
+          },
+          {
+            title: 'Balance Sheet Analysis',
+            content: `Assets = Liabilities + Equity
+Current Assets vs Long-term Assets
+Current Liabilities vs Long-term Liabilities
+
+Working Capital = Current Assets - Current Liabilities`,
+            formulas: [
+              'Current Ratio = Current Assets / Current Liabilities',
+              'Quick Ratio = (Current Assets - Inventory) / Current Liabilities',
+              'Debt-to-Equity = Total Debt / Total Equity',
+              'Asset Turnover = Revenue / Average Total Assets',
+              'ROA = Net Income / Average Total Assets',
+              'ROE = Net Income / Average Equity'
+            ]
+          },
+          {
+            title: 'Cash Flow Statement',
+            content: `Operating CF: Cash from business operations
+Investing CF: Cash from asset purchases/sales
+Financing CF: Cash from debt/equity transactions
+
+Free Cash Flow = Operating CF - Capital Expenditures`,
+            formulas: [
+              'Operating CF (Indirect) = NI + D&A - Δ WC + Interest/Tax',
+              'Free Cash Flow = Operating CF - CapEx',
+              'Quality of Earnings = Operating CF / Net Income (>1 is good)',
+              'Cash Flow Ratio = Operating CF / Current Liabilities'
+            ]
+          },
+          {
+            title: 'IFRS vs GAAP (Key Differences)',
+            content: `Income Statement: IFRS prefers expenses by function; GAAP prefers by nature
+Balance Sheet: IFRS lists assets/liabilities in reverse order of liquidity
+Revenue Recognition: Both converged toward performance obligation approach
+Inventory: IFRS prohibits LIFO; GAAP allows all three (LIFO, FIFO, Average)`,
+            formulas: []
+          }
+        ],
+        trapsTricks: [
+          'Remember: Operating Activities should NOT include financing or investing',
+          'Depreciation is a non-cash expense; it increases operating cash flow',
+          'Changes in working capital: increase in assets = decrease in CF; increase in liabilities = increase in CF',
+          'IFRS prohibits LIFO inventory method',
+          'Capitalized vs expensed items affect both income statement and cash flow statement differently'
+        ]
+      },
+
+      'Fixed Income': {
+        title: 'Fixed Income Securities',
+        concepts: [
+          {
+            title: 'Bond Pricing & Yield',
+            content: `Bond Value = Σ [C / (1 + y)^t] + [FV / (1 + y)^n]
+Where C = coupon payment, y = yield, FV = face value, n = number of periods
+
+Yield curve: relationship between time to maturity and yield.
+Spot rate: actual yield for that specific maturity.
+Forward rate: implied future interest rate.`,
+            formulas: [
+              'Bond Price = Σ [Coupon / (1 + YTM)^t] + [FV / (1 + YTM)^n]',
+              'Current Yield = Annual Coupon / Bond Price',
+              'YTM (Yield to Maturity) = solve for y in above formula',
+              'Macaulay Duration = Σ [t × PV(CF) / Bond Price]',
+              'Modified Duration = Macaulay Duration / (1 + YTM)',
+              'ΔPrice ≈ -Modified Duration × ΔYield × Bond Price'
+            ]
+          },
+          {
+            title: 'Duration & Convexity',
+            content: `Duration measures bond price sensitivity to yield changes.
+Macaulay Duration: weighted average time to receive cash flows.
+Modified Duration: tells you the % price change for 1% yield change.
+Convexity: accounts for the curvature in bond price-yield relationship.`,
+            formulas: [
+              'Modified Duration = Macaulay Duration / (1 + YTM)',
+              'Effective Duration = (Price down - Price up) / (2 × Initial Price × Δy)',
+              'Key Rate Duration: sensitivity to specific points on yield curve',
+              'Convexity = Σ [t × (t+1) × PV(CF)] / (Bond Price × (1+y)²)',
+              'ΔPrice ≈ -Duration × Δy + 0.5 × Convexity × (Δy)²'
+            ]
+          },
+          {
+            title: 'Credit Analysis & Spreads',
+            content: `Credit spread = YTM of bond - YTM of Treasury of same maturity
+Indicates credit risk premium above risk-free rate.
+Higher spread = higher credit risk.`,
+            formulas: [
+              'Option-Adjusted Spread (OAS) = Z-spread - option value',
+              'Z-spread = static spread over entire yield curve',
+              'Credit Risk = Credit Spread × Duration'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Bond prices and yields move INVERSELY',
+          'High duration = high price sensitivity to yield changes',
+          'Convexity is ALWAYS positive for traditional bonds',
+          'Be careful with semi-annual vs annual coupon payments',
+          'Embedded options (calls, puts) reduce/increase effective duration'
+        ]
+      },
+
+      'Equity Investments': {
+        title: 'Equity Investments & Valuation',
+        concepts: [
+          {
+            title: 'Dividend Discount Model (DDM)',
+            content: `Gordon Growth Model: P0 = D1 / (r - g)
+D1 = next expected dividend
+r = required return
+g = constant growth rate
+
+Assumes: constant growth forever, r > g
+
+Multi-stage models allow for varying growth in different periods.`,
+            formulas: [
+              'Gordon Growth Model: P0 = D1 / (r - g)',
+              '2-Stage DDM: P0 = [D1 × (1-(1+g1)^n/(1+r)^n)] / (r-g1) + [D_n+1 / (r-g2)] / (1+r)^n',
+              'H-Model: P0 = D0 × (1+gL) / (r-gL) + [D0 × H × (gS - gL)] / (r-gL)',
+              'Free Cash Flow to Equity: P0 = Σ [FCFE / (1+r)^t]'
+            ]
+          },
+          {
+            title: 'Relative Valuation (Multiples)',
+            content: `P/E Ratio: Stock Price / Earnings Per Share
+P/B Ratio: Stock Price / Book Value Per Share
+Price/Sales: Stock Price / Revenue Per Share
+Enterprise Value / EBITDA
+
+Compare to industry peers or historical average.`,
+            formulas: [
+              'P/E = Price / EPS',
+              'P/B = Price / Book Value per Share',
+              'PEG Ratio = P/E / Expected EPS Growth Rate (%)',
+              'EV/EBITDA = Enterprise Value / EBITDA',
+              'EV = Market Cap + Total Debt - Cash'
+            ]
+          },
+          {
+            title: 'Residual Income Model',
+            content: `Value = Book Value + PV of Future Residual Income
+Residual Income = Net Income - (r × Beginning Book Value)
+
+Useful when earnings are expected to be abnormal relative to required return.`,
+            formulas: [
+              'Residual Income = NI - (r × BV)',
+              'Value = BV + Σ [RI / (1+r)^t]',
+              'Dividend Payout Ratio = 1 - (Earnings Retention Rate)'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'DDM doesn\'t work well for companies that don\'t pay dividends (use FCFE instead)',
+          'Growth rate must be less than required return in Gordon Growth Model',
+          'P/E and other multiples are only meaningful compared to benchmarks',
+          'PEG ratio helps normalize P/E for different growth rates',
+          'Residual Income Model assumes accounting earnings reflect economic reality'
+        ]
+      },
+
+      'Corporate Issuers': {
+        title: 'Corporate Issuers & Capital Structure',
+        concepts: [
+          {
+            title: 'WACC (Weighted Average Cost of Capital)',
+            content: `WACC = (E/V) × Re + (D/V) × Rd × (1 - Tc)
+E = Market value of equity
+D = Market value of debt
+V = E + D (total value)
+Re = Cost of equity
+Rd = Cost of debt
+Tc = Corporate tax rate`,
+            formulas: [
+              'WACC = (E/V) × Re + (D/V) × Rd × (1-Tc)',
+              'Cost of Equity (CAPM) = Rf + β × (Rm - Rf)',
+              'Cost of Equity (DDM) = (D1/P0) + g',
+              'Rd (YTM of firm\'s debt)',
+              'After-tax Rd = Rd × (1 - Tc)'
+            ]
+          },
+          {
+            title: 'Working Capital Management',
+            content: `Operating Cycle = Inventory Period + Accounts Receivable Period
+Cash Conversion Cycle = Operating Cycle - Accounts Payable Period
+
+Shorter cycle = less capital tied up = more efficient.`,
+            formulas: [
+              'Inventory Turnover = COGS / Avg Inventory',
+              'DSO = 365 / Receivables Turnover',
+              'DPO = 365 / Payables Turnover',
+              'Cash Conversion Cycle = DSO + Inventory Period - DPO'
+            ]
+          },
+          {
+            title: 'Leverage & Dividends',
+            content: `Dividend policy signals management confidence about future earnings.
+Residual dividend policy: pay dividends from leftover earnings after investments.
+Stable/constant dividend policy preferred by investors for income.`,
+            formulas: [
+              'Dividend Payout Ratio = Dividends / Net Income',
+              'Retention Ratio = 1 - Payout Ratio',
+              'Sustainable Growth Rate = ROE × Retention Ratio'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Always use MARKET values (not book values) for WACC weights',
+          'Cost of equity is NOT the expected return; it\'s the REQUIRED return',
+          'Debt provides a tax benefit because interest is deductible',
+          'Working capital can be managed to improve cash flows without changing operations',
+          'Increasing leverage increases financial risk and cost of equity'
+        ]
+      },
+
+      'Alternative Investments': {
+        title: 'Alternative Investments',
+        concepts: [
+          {
+            title: 'Real Estate & REITs',
+            content: `Real Estate can be analyzed by:
+1. Income approach: NOI / Capitalization rate
+2. Comparable sales approach: compare to similar properties
+3. Cost approach: replacement cost
+
+REITs (Real Estate Investment Trusts): must distribute 90% of taxable income.`,
+            formulas: [
+              'Property Value = NOI / Cap Rate',
+              'Cap Rate = NOI / Property Value',
+              'NOI = Gross Income - Operating Expenses',
+              'IRR = solve for return given all cash flows',
+              'Levered Return > Unlevered Return (due to leverage)'
+            ]
+          },
+          {
+            title: 'Hedge Funds & Private Equity',
+            content: `Hedge funds: actively managed, often use leverage and derivatives, higher fees.
+Private Equity: illiquid, long-term, focus on operational improvements.
+PE fee structure: typically 2% management fee + 20% incentive fee.`,
+            formulas: [
+              'Net Return = Gross Return - (Management Fee + Incentive Fee)',
+              'Multiple of Invested Capital (MOIC) = Exit Value / Initial Investment',
+              'IRR = solve for return given all CF'
+            ]
+          },
+          {
+            title: 'Commodities & Infrastructure',
+            content: `Commodities: physical or futures-based; subject to commodity cycles.
+Infrastructure: utilities, transportation, generally stable cash flows.
+
+Diversification benefits: low correlation with stocks and bonds.`,
+            formulas: [
+              'Commodity Index Return = Roll Yield + Spot Price Change + Collateral Return',
+              'Infrastructure Yield = Dividend / Price'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Alternative investments have high liquidity risk; exit is not easy',
+          'Fees in alternatives are MUCH higher than traditional securities',
+          'Leverage can amplify both gains and losses',
+          'Real estate is NOT liquid; you cannot sell instantly',
+          'Private equity returns are backfilled; survivorship bias can inflate reported returns'
+        ]
+      },
+
+      'Derivatives': {
+        title: 'Derivatives & Risk Management',
+        concepts: [
+          {
+            title: 'Forwards & Futures',
+            content: `Forward contract: customized, OTC, no upfront payment, settled at maturity.
+Futures: standardized, exchange-traded, marked-to-market daily, collateral required.
+
+Forward price accounts for cost of carry.`,
+            formulas: [
+              'Forward Price = Spot Price × e^(r × T)',
+              'FRA Rate = (Forward Rate - Current Rate) × (Days/360)',
+              'Futures P&L = (New Price - Old Price) × Contract Multiplier'
+            ]
+          },
+          {
+            title: 'Options & Black-Scholes',
+            content: `Call option: right to BUY at strike price K.
+Put option: right to SELL at strike price K.
+
+Black-Scholes: most famous option pricing model.
+Factors: underlying price, strike, time to expiry, volatility, risk-free rate.`,
+            formulas: [
+              'C = S₀ × N(d₁) - K × e^(-rT) × N(d₂)',
+              'd₁ = [ln(S₀/K) + (r + σ²/2)T] / (σ√T)',
+              'd₂ = d₁ - σ√T',
+              'P = K × e^(-rT) × N(-d₂) - S₀ × N(-d₁)',
+              'Call Delta = N(d₁)',
+              'Put Delta = N(d₁) - 1'
+            ]
+          },
+          {
+            title: 'Greeks & Hedging',
+            content: `Delta: change in option price for $1 change in underlying.
+Gamma: change in delta per $1 change in underlying.
+Theta: time decay (daily loss if nothing changes).
+Vega: sensitivity to volatility changes.
+Rho: sensitivity to interest rate changes.`,
+            formulas: [
+              'Call Delta: 0 to +1',
+              'Put Delta: -1 to 0',
+              'Gamma: always positive for both calls and puts',
+              'Theta: decay accelerates as expiration approaches',
+              'Vega: long options benefit from volatility increase'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Forwards are NOT traded on exchanges; futures are',
+          'Black-Scholes assumes European options (only exercisable at expiration)',
+          'Options are non-linear; Greeks change as underlying price changes',
+          'Volatility is the ONLY unobservable input in Black-Scholes',
+          'Put-Call Parity: C - P = S₀ - K×e^(-rT)'
+        ]
+      },
+
+      'Quant Part 2': {
+        title: 'Quantitative Analysis - Part 2',
+        concepts: [
+          {
+            title: 'Hypothesis Testing',
+            content: `Test whether a claim about a parameter is true.
+Null Hypothesis (H₀): status quo / no effect.
+Alternative (H₁): what you\'re trying to prove.
+
+Type I Error: reject H₀ when it\'s true (α).
+Type II Error: fail to reject H₀ when it\'s false (β).`,
+            formulas: [
+              't-statistic = (Sample Mean - Hypothesized Mean) / (SE)',
+              'SE = Sample Std Dev / √n',
+              'p-value = P(data | H₀ is true)',
+              'Confidence Interval = Sample Mean ± (t-critical × SE)'
+            ]
+          },
+          {
+            title: 'Correlation & Regression',
+            content: `Correlation: measure of LINEAR relationship between two variables.
+Regression: model relationship, forecast dependent variable.
+
+Y = α + β × X + ε
+α = intercept, β = slope, ε = error term.`,
+            formulas: [
+              'Correlation = Covariance / (SD_X × SD_Y)',
+              'Regression β = Correlation × (SD_Y / SD_X)',
+              'Regression α = Mean_Y - β × Mean_X',
+              'R² = (Explained Variation) / (Total Variation)',
+              'Adjusted R² = 1 - [(1 - R²) × (n-1)/(n-k-1)]'
+            ]
+          },
+          {
+            title: 'Time Series Analysis',
+            content: `Autoregressive (AR) models: depend on own past values.
+Moving Average (MA) models: depend on past errors.
+ARMA: combination of AR and MA.
+
+Stationarity: mean, variance, autocorrelation are constant over time.`,
+            formulas: [
+              'AR(1): Y_t = β₀ + β₁ × Y_{t-1} + ε_t',
+              'MA(1): Y_t = μ + ε_t + θ₁ × ε_{t-1}',
+              'ACF = Correlation at lag k',
+              'Forecast Error Variance Decomposition'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Correlation ≠ causation; regression doesn\'t prove causality',
+          'R² increases with more variables; use Adjusted R² to compare models',
+          'Heteroskedasticity: errors don\'t have constant variance (violates OLS assumptions)',
+          'Autocorrelation: errors are correlated with each other (common in time series)',
+          'Multicollinearity: independent variables are highly correlated'
+        ]
+      },
+
+      'Portfolio Management': {
+        title: 'Portfolio Management & MPT',
+        concepts: [
+          {
+            title: 'Modern Portfolio Theory (MPT)',
+            content: `Diversification reduces risk WITHOUT reducing expected return.
+Efficient Frontier: all portfolios with highest return for given risk.
+Capital Market Line (CML): all portfolios on the line are optimal.`,
+            formulas: [
+              'Portfolio Return = Σ (w_i × r_i)',
+              'Portfolio Variance = Σ Σ (w_i × w_j × Cov_ij)',
+              'Portfolio Std Dev = √(Portfolio Variance)',
+              'Sharpe Ratio = (Rp - Rf) / σp',
+              'Correlation between assets reduces portfolio risk'
+            ]
+          },
+          {
+            title: 'Capital Allocation & Leverage',
+            content: `Combining risky portfolio with risk-free asset.
+Capital Allocation Line (CAL) has slope = Sharpe Ratio.
+Lending: buy risk-free asset.
+Borrowing: take leverage to buy more risky assets.`,
+            formulas: [
+              'Rp = y × E(Rrisky) + (1-y) × Rf',
+              'σp = y × σ_risky',
+              'Optimal y = [E(Rrisky) - Rf] / A × σ²_risky'
+            ]
+          },
+          {
+            title: 'Behavioral Finance',
+            content: `Overconfidence: investors overestimate their skill.
+Loss aversion: losses hurt more than gains feel good.
+Herding: following the crowd, often wrong.
+Anchoring: over-relying on initial information.`,
+            formulas: []
+          }
+        ],
+        trapsTricks: [
+          'Two assets can be perfectly negatively correlated (σp can be zero)',
+          'Sharpe Ratio is best used to compare portfolios',
+          'Leverage increases both return AND risk',
+          'The optimal risky portfolio is independent of risk preference',
+          'Behavioral biases explain why markets aren\'t perfectly efficient'
+        ]
+      },
+
+      'Economics': {
+        title: 'Economics & Markets',
+        concepts: [
+          {
+            title: 'Supply & Demand',
+            content: `Law of demand: price ↑ → quantity demanded ↓
+Law of supply: price ↑ → quantity supplied ↑
+
+Equilibrium: quantity demanded = quantity supplied.
+Shifts in demand/supply curves change equilibrium.`,
+            formulas: [
+              'Price Elasticity of Demand = (% Change in Q) / (% Change in P)',
+              'Price Elasticity of Supply = (% Change in Q) / (% Change in P)',
+              'Income Elasticity of Demand = (% Change in Q) / (% Change in Income)',
+              'Cross Elasticity = (% Change in Q_A) / (% Change in P_B)'
+            ]
+          },
+          {
+            title: 'Monetary & Fiscal Policy',
+            content: `Monetary Policy: central bank controls money supply and interest rates.
+Expansionary: increase money → lower rates → stimulate economy.
+Contractionary: decrease money → raise rates → slow inflation.
+
+Fiscal Policy: government spending and taxes.
+Expansionary: spend more or tax less → stimulate.
+Contractionary: spend less or tax more → slow economy.`,
+            formulas: [
+              'Real GDP Growth = Nominal GDP Growth - Inflation',
+              'Quantity Theory of Money: M × V = P × Q',
+              'Multiplier Effect = 1 / (1 - MPC)'
+            ]
+          },
+          {
+            title: 'International Trade & Exchange Rates',
+            content: `Comparative advantage: specialize in what you\'re relatively better at.
+Absolute advantage vs comparative advantage (different concepts!).
+Exchange rates affected by interest rates, inflation, growth expectations.`,
+            formulas: [
+              'Real Exchange Rate = Nominal Rate × (Price Index Foreign / Price Index Domestic)',
+              'PPP: Exchange Rate = Price Domestic / Price Foreign',
+              'Interest Rate Parity: Forward Rate = Spot × (1 + r_foreign) / (1 + r_domestic)'
+            ]
+          }
+        ],
+        trapsTricks: [
+          'Elasticity > 1 means elastic (responsive to price changes)',
+          'Elasticity < 1 means inelastic (not responsive)',
+          'Monetary policy has lags (6-18 months to take effect)',
+          'Fiscal stimulus in one country benefits trading partners',
+          'Currency appreciation makes exports less competitive'
+        ]
+      },
+
+      'Ethics & Professional Standards': {
+        title: 'Ethics & Professional Standards',
+        concepts: [
+          {
+            title: 'Standards Overview',
+            content: `The CFA Code of Ethics & Standards of Professional Conduct guide all members.
+Seven Pillars:
+1. Integrity of capital markets
+2. Putting clients first
+3. Fair dealing & honest communication
+4. Misconduct prohibition
+5. Priority of current employers
+6. Professional development & disclosure
+7. Fair competition & confidentiality`,
+            formulas: []
+          },
+          {
+            title: 'Key Standards (I-VII)',
+            content: `Standard I: Professionalism (knowledge, misconduct)
+Standard II: Integrity of Markets (material info, manipulation)
+Standard III: Duties to Clients (loyalty, care, disclosure)
+Standard IV: Duties to Employers (loyalty, arrangements)
+Standard V: Investment Analysis (diligence, communication)
+Standard VI: Conflicts of Interest (disclosure, priority)
+Standard VII: Responsibilities as Member (conduct, reference CFA)`,
+            formulas: []
+          },
+          {
+            title: 'Decision-Making Framework',
+            content: `1. Identify ethical issue
+2. Determine applicable law/rules/standards
+3. Determine personal values
+4. Identify potential conflicts
+5. Seek advice if uncertain
+6. Take action
+7. Review & reflect on outcome`,
+            formulas: []
+          }
+        ],
+        trapsTricks: [
+          'Material nonpublic information = cannot trade or tip others',
+          'Client interest comes BEFORE firm interest (Standard III)',
+          'Independence is essential; even appearance of bias is prohibited',
+          'Gifts and favors: accept only if value is insignificant',
+          'Voluntary CFA membership = higher ethical standard than law requires'
+        ]
+      }
+    };
+
+    let isDarkMode = localStorage.getItem('darkMode') === 'true';
+    let currentTopic = 'Quant Part 1';
+
+    function populateTopicsList() {
+      const container = document.getElementById('topicsList');
+      container.innerHTML = '';
+
+      Object.keys(CHEATSHEETS).forEach(topic => {
+        const tab = document.createElement('div');
+        tab.className = 'topic-tab';
+        if (topic === currentTopic) tab.classList.add('active');
+        tab.textContent = topic;
+
+        const topicColor = getTopicColor(topic);
+        tab.style.borderLeftColor = topicColor;
+
+        tab.addEventListener('click', () => {
+          currentTopic = topic;
+          populateTopicsList();
+          renderNotes();
+        });
+
+        container.appendChild(tab);
+      });
+    }
+
+    function renderNotes() {
+      const cheatsheet = CHEATSHEETS[currentTopic];
+      const notesContent = document.getElementById('notesContent');
+      const topicColor = getTopicColor(currentTopic);
+
+      let html = `<div style="border-left: 4px solid ${topicColor}; padding-left: 1.5rem;">
+        <h1 class="notes-title">${cheatsheet.title}</h1>`;
+
+      // Render concepts and formulas
+      cheatsheet.concepts.forEach(concept => {
+        html += `
+          <div class="concept-section">
+            <div class="concept-title" style="color: ${topicColor}">▸ ${concept.title}</div>
+            <div class="concept-text">${concept.content}</div>
+        `;
+
+        if (concept.formulas && concept.formulas.length > 0) {
+          html += '<div class="formula-box">';
+          concept.formulas.forEach(formula => {
+            html += `<div class="formula-item"><span class="formula-label">→</span> ${formula}</div>`;
+          });
+          html += '</div>';
+        }
+
+        html += '</div>';
+      });
+
+      // Exam traps & tricks
+      if (cheatsheet.trapsTricks && cheatsheet.trapsTricks.length > 0) {
+        html += `
+          <div class="concept-section" style="background-color: #fff3cd; padding: 1rem; border-radius: 6px; margin-top: 2rem;">
+            <div class="concept-title" style="color: #856404;">⚠️ Common Exam Traps & Tricks</div>
+            <ul style="margin-left: 1.5rem; color: #856404;">
+        `;
+        cheatsheet.trapsTricks.forEach(trap => {
+          html += `<li style="margin-bottom: 0.5rem;">${trap}</li>`;
+        });
+        html += '</ul></div>';
+      }
+
+      // Personal notes section
+      const savedNotes = getTopicNotes(currentTopic);
+      html += `
+        <div class="personal-notes-section">
+          <div class="personal-notes-title">📝 My Personal Notes</div>
+          <textarea class="notes-textarea" id="topicNotes" placeholder="Add your own notes, mnemonics, or practice problems here...">${savedNotes}</textarea>
+        </div>
+      </div>`;
+
+      notesContent.innerHTML = html;
+
+      // Save notes on input
+      document.getElementById('topicNotes').addEventListener('input', (e) => {
+        saveTopicNotes(currentTopic, e.target.value);
+      });
+    }
+
+    // Dark mode toggle
+    document.getElementById('darkModeBtn').addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem('darkMode', isDarkMode ? 'true' : 'false');
+      applyDarkMode(isDarkMode);
+      document.getElementById('darkModeBtn').textContent = isDarkMode ? '☀️' : '🌙';
+    });
+
+    // Hamburger menu
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.querySelector('.nav-menu').classList.toggle('active');
+    });
+
+    // Close menu on link click
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelector('.nav-menu').classList.remove('active');
+      });
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      populateTopicsList();
+      renderNotes();
+      document.getElementById('darkModeBtn').textContent = isDarkMode ? '☀️' : '🌙';
+    });
+  </script>
+</body>
+</html>
